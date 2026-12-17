@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Success Formula</title>
+<style>
+:root{color-scheme:light;--ink:#242b29;--muted:#68736f;--border:#e1e6e3;--track:#e9eeeb;--accent:#639981}
+*{box-sizing:border-box}
+body{margin:0;background:#f7f8f7;color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.4;min-height:100vh}
+main{max-width:820px;margin:0 auto;padding:clamp(16px,4vw,44px)}
+h1{font-size:clamp(27px,4vw,40px);letter-spacing:-.045em;margin:0 0 8px;font-weight:750}
+.intro{font-size:clamp(15px,2vw,18px);color:var(--muted);margin:0 0 22px;max-width:650px}
+.card{background:#fff;border:1px solid var(--border);border-radius:24px;padding:clamp(18px,4vw,32px);box-shadow:0 8px 32px #243f3210}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.caption{font-size:14px;color:var(--muted)}
+.total{font-weight:750;font-size:clamp(32px,5vw,44px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.2}
+.total small{font-size:.6em;color:var(--muted);font-weight:500}
+button{font:inherit;font-weight:600;background:#fff;border:1px solid #dce2df;border-radius:11px;min-height:44px;padding:8px 18px;color:var(--ink);cursor:pointer}
+button:hover{background:#f2f5f3}button:focus-visible,input:focus-visible{outline:3px solid #9abfab;outline-offset:3px}
+.progress{height:12px;background:var(--track);border-radius:99px;display:flex;overflow:hidden;margin:17px 0 24px}
+.segment{height:100%;flex:0 0 0%;transition:flex-basis .12s ease}
+.factor{margin:0 0 7px}
+.factor-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:clamp(16px,2.2vw,19px);font-weight:600}
+.number{font-variant-numeric:tabular-nums;font-weight:700;min-width:38px;text-align:right}
+input[type=range]{--fill:0%;width:100%;height:44px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;display:block;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:linear-gradient(to right,var(--color) 0%,var(--color) var(--fill),var(--track) var(--fill),var(--track) 100%)}
+input[type=range]::-moz-range-track{height:10px;border-radius:99px;background:linear-gradient(to right,var(--color) 0%,var(--color) var(--fill),var(--track) var(--fill),var(--track) 100%)}
+input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;height:23px;width:23px;margin-top:-6.5px;border:2px solid var(--color);border-radius:50%;background:white;box-shadow:0 1px 4px #182f2325}
+input[type=range]::-moz-range-thumb{height:21px;width:21px;border:2px solid var(--color);border-radius:50%;background:white;box-shadow:0 1px 4px #182f2325}
+.status{color:var(--muted);font-size:14px;min-height:25px;margin:9px 0 0}
+.complete .total{color:#367756}.complete .status{color:#276846;font-weight:650}
+.discussion{margin:23px 0 0;padding:0 4px}
+.discussion summary{font-size:16px;font-weight:650;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:9px;list-style:none}
+.discussion summary::-webkit-details-marker{display:none}
+.discussion summary:before{content:"+";color:var(--muted);font-size:20px}
+.discussion[open] summary:before{content:"−"}
+.discussion ul{margin:0;padding-left:26px;color:#45514a;font-size:16px}
+.discussion li{padding:4px 0}
+@media(min-width:1000px) and (min-height:700px){main{max-width:880px}.card{padding:32px 40px}.factor{margin-bottom:8px}}
+@media(max-width:370px){main{padding:14px}.card{padding:17px;border-radius:18px}.progress{margin-bottom:19px}button{padding:8px 13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>The success formula</h1>
+<p class="intro">Distribute 100 points among these factors according to how important you think each is for achieving success.</p>
+<section class="card" id="card" aria-label="Allocate your points">
+<div class="summary"><div><div class="caption">Points remaining</div><div class="total"><span id="remaining">100</span> <small>/ 100</small></div></div><button type="button" id="reset">Reset</button></div>
+<div class="progress" id="progress" role="progressbar" aria-label="Points allocated" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+<div id="factors"></div>
+<p class="status" id="status" aria-live="polite">Allocate all 100 points to complete your formula.</p>
+</section>
+<details class="discussion"><summary>Follow-up questions</summary><ul><li>Which factor is the most overrated?</li><li>Can hard work compensate for a lack of natural talent?</li><li>Which factors can we control?</li><li>Can someone's biggest obstacle become their greatest strength?</li></ul></details>
+</main>
+<script>
+const items=[
+["Natural talent","#83a797"],
+["Hard work","#85a6ce"],
+["Financial resources","#d4aa68"],
+["Support from others","#b29bc8"],
+["Self-confidence","#db9d9f"],
+["Luck","#79b6b4"]
+];
+let vals=items.map(()=>0);
+const remaining=()=>100-vals.reduce((a,b)=>a+b,0);
+const card=document.querySelector("#card"),progress=document.querySelector("#progress"),status=document.querySelector("#status"),remainText=document.querySelector("#remaining");
+const controls=items.map(([name,color],i)=>{
+ const row=document.createElement("div");row.className="factor";row.style.setProperty("--color",color);
+ const head=document.createElement("div");head.className="factor-head";
+ const label=document.createElement("label");label.htmlFor="factor-"+i;label.textContent=name;
+ const output=document.createElement("output");output.className="number";output.htmlFor="factor-"+i;
+ const input=document.createElement("input");input.type="range";input.min="0";input.max="100";input.step="5";input.value="0";input.id="factor-"+i;
+ head.append(label,output);row.append(head,input);document.querySelector("#factors").append(row);
+ const segment=document.createElement("div");segment.className="segment";segment.style.background=color;progress.append(segment);
+ input.addEventListener("input",()=>{vals[i]=Math.min(Number(input.value),vals[i]+remaining());render()});
+ return {input,output,segment};
+});
+function render(){
+ const left=remaining();
+ controls.forEach(({input,output,segment},i)=>{
+   const val=vals[i];input.value=val;input.style.setProperty("--fill",val+"%");output.value=val;segment.style.flexBasis=val+"%";
+   input.setAttribute("aria-valuetext",val+" points");
+ });
+ remainText.textContent=left;progress.setAttribute("aria-valuenow",100-left);card.classList.toggle("complete",left===0);
+ status.textContent=left===0?"✓ Your success formula is complete! You can still adjust your choices.":"Allocate all 100 points to complete your formula.";
+}
+document.querySelector("#reset").addEventListener("click",()=>{vals.fill(0);render()});
+render();
+</script>
+</body>
+</html>
